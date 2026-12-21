@@ -355,7 +355,7 @@ function render(){
    if(v&&v.skip){c.classList.add("skp");c.append(icon("skip"),el("b",null,pl(a)),el("small",null,T("skipped")))}
    else if(v){c.style.background=grad(v.t);
     const cap=el("div","cap"),em=el("em");em.append(el("i",null,sl(a)));cap.append(el("b",null,pl(a)));
-    if(v.img){c.classList.add("loading");const im=el("img");im.alt="";im.decoding="async";
+    if(v.img){c.classList.add("loading");const im=el("img");im.crossOrigin="anonymous";im.alt="";im.decoding="async";
      im.onload=()=>{im.classList.add("ok");c.classList.remove("loading")};
      im.onerror=()=>{im.remove();c.classList.remove("loading");c.prepend(el("div","tt",v.t));cap.querySelector("span")?.remove()};
      im.src=v.img;c.append(im);cap.append(el("span",null,v.t))}
@@ -372,7 +372,7 @@ function openBox(i){
  cur=i;pend=null;opener=i;const a=ALL[i],v=ST[i];
  $("sh").textContent=pl(a);$("ssub").textContent=sl(a)+" · "+cn(a.ci);
  const cv=$("curv");cv.replaceChildren();cv.classList.toggle("on",!!v);
- if(v){const th=v.img?Object.assign(el("img"),{src:v.img,alt:""}):el("i");const d=el("div");d.append(el("span",null,T("current")),el("b",null,v.skip?T("skipped"):v.t));cv.append(th,d)}
+ if(v){const th=v.img?Object.assign(el("img"),{crossOrigin:"anonymous",src:v.img,alt:""}):el("i");const d=el("div");d.append(el("span",null,T("current")),el("b",null,v.skip?T("skipped"):v.t));cv.append(th,d)}
  $("rm").hidden=!v;$("skip").hidden=!!(v&&v.skip);
  $("q").value="";results=[];act=-1;
  $("veil").classList.add("on");$("sheet").classList.add("on");document.body.classList.add("lock");
@@ -400,7 +400,7 @@ function drawResults(q){
  const box=$("res");box.classList.remove("stale");
  box.replaceChildren(...results.map((x,n)=>{
   const b=el("button","it"+(n===act?" act":""));b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",n===act);b.id="opt"+n;
-  let th;if(x.i){th=el("img");th.alt="";th.loading="lazy";th.decoding="async";th.width=40;th.height=56;th.src=x.i;th.onerror=()=>th.replaceWith(el("i",null,x.t[0]))}else th=el("i",null,(x.t[0]||"").toUpperCase());
+  let th;if(x.i){th=el("img");th.crossOrigin="anonymous";th.alt="";th.loading="lazy";th.decoding="async";th.width=40;th.height=56;th.src=x.i;th.onerror=()=>th.replaceWith(el("i",null,x.t[0]))}else th=el("i",null,(x.t[0]||"").toUpperCase());
   const d=el("div","tx");d.append(hl(x.t,q),el("span",null,x.s||""));b.append(th,d);
   b.onclick=()=>pick(x);b.onmousemove=()=>{if(act!==n)setAct(n)};return b}));
 }
@@ -444,7 +444,7 @@ function onType(){
  const fast=sourcesFor(ALL[cur]).every(s=>s.local||cacheGet(ck(s,q)));
  debT=setTimeout(()=>search(q),fast?0:250);
 }
-async function toData(u){if(!u||u.startsWith("data:"))return u;try{const r=await fetch(u);if(!r.ok)return u;const b=await r.blob();if(!b.type.startsWith("image/"))return u;return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(u);f.readAsDataURL(b)})}catch(e){return u}}
+async function toData(u){if(!u||u.startsWith("data:"))return u;try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)return u;const b=await r.blob();if(!b.type.startsWith("image/"))return u;return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(u);f.readAsDataURL(b)})}catch(e){return u}}
 function setBox(i,val){ST[i]=val;save()}
 function pick(x){
  const i=cur;setBox(i,{t:x.t,s:x.s||"",img:x.i||""});closeBox();render();
@@ -568,6 +568,7 @@ $("dls").onclick=()=>exportImg("story",$("dls"));
 $("dlw").onclick=()=>exportImg("full",$("dlw"));
 
 applyLang();render();
+Object.entries(ST).forEach(([i,v])=>{if(v&&v.img&&!v.img.startsWith("data:"))toData(v.img).then(d=>{if(d.startsWith("data:")&&ST[i]===v){v.img=d;save()}})});
 </script>
 </body>
 </html>
