@@ -533,7 +533,12 @@ async function exportImg(kind,btn){
   txt(x,"ABOUT YOU:",sX,aY,`800 ${L.s1}px ${D}`,"#f2f0ec");
   txt(x,"EVERYTHING",sX,eY,`800 ${L.s2}px ${D}`,"#f2f0ec");
   x.textAlign=eA;txt(x,String(filled).padStart(2,"0")+"/30",eX,eY,`700 ${Math.round(L.s2*.5)}px ${D}`,"#a3a1a8");
-  const imgs=await Promise.all(ALL.map((_,i)=>new Promise(r=>{const v=ST[i];if(!(v&&!v.skip&&v.img))return r(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=v.img})));
+  // Safari reuses the tile's non-CORS cached copy for a crossOrigin load and drops it, so fetch a fresh copy into a same-origin blob first
+  const ld=(u,cors)=>new Promise(r=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
+  const getImg=async u=>{if(u.startsWith("data:"))return ld(u);
+   try{const res=await fetch(u,{cache:"no-store",signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(res.ok){const b=await res.blob();if(b.type.startsWith("image/")){const im=await ld(URL.createObjectURL(b));if(im)return im}}}catch(e){}
+   return ld(u,true)};
+  const imgs=await Promise.all(ALL.map((_,i)=>{const v=ST[i];return v&&!v.skip&&v.img?getImg(v.img):null}));
   CATS.forEach((C,ci)=>{
    const y0=TOP+ci*(rowH+L.RG),n=ALL.filter((a,i)=>a.ci===ci&&ST[i]).length;
    x.textAlign=sA;txt(x,cn(ci),sX,y0+L.RH*.62,`700 ${L.hf}px ${F}`,"#f2f0ec");
