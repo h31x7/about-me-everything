@@ -117,6 +117,9 @@ h1 small{display:block;font-size:clamp(27px,6.3vw,63px);font-weight:800;color:va
 #sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;max-height:min(88dvh,760px);background:var(--raise);border-radius:18px 18px 0 0;padding:6px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;z-index:21;box-shadow:0 -10px 40px #000c;transform:translateY(105%);visibility:hidden;transition:transform .26s var(--ease),visibility 0s .26s}
 #sheet.on{transform:translateY(0);visibility:visible;transition:transform .26s var(--ease)}
 #sheet.drag{transition:none}
+#sheet.kb{border-radius:14px;gap:8px;padding-bottom:8px}
+#sheet.kb .grab,#sheet.kb #curv,#sheet.kb .foot,#sheet.kb .sh-h p{display:none}
+#sheet.kb #res{min-height:0}
 .grab{align-self:center;width:40px;height:4px;border-radius:4px;background:var(--line);margin:6px 0 2px;touch-action:none}
 .sh-h{display:flex;align-items:flex-start;gap:10px;touch-action:none}
 .sh-h div{flex:1;min-width:0}
@@ -493,7 +496,9 @@ document.addEventListener("keydown",e=>{
  for(const n of [sh.querySelector(".grab"),sh.querySelector(".sh-h")]){n.addEventListener("touchstart",start,{passive:true});n.addEventListener("touchmove",move,{passive:true});n.addEventListener("touchend",end)}
 })();
 /* keep the sheet above the iOS keyboard */
-if(window.visualViewport){const vv=visualViewport,fit=()=>{const off=Math.max(0,innerHeight-vv.height-vv.offsetTop);$("sheet").style.bottom=off+"px"};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+// phone keyboard: sit the sheet on top of it, cap its height to what is visible, and drop the extras so the search box and results stay in view
+if(window.visualViewport){const vv=visualViewport,fit=()=>{const sh=$("sheet"),kb=innerHeight-vv.height>120;
+ sh.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px";sh.style.maxHeight=kb?(vv.height-8)+"px":"";sh.classList.toggle("kb",kb)};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
 
 /* clear all with undo */
 $("clr").onclick=()=>{if(!Object.keys(ST).length){toast(T("gridEmpty"));return}
